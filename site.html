@@ -326,6 +326,9 @@ footer .top{position:absolute;inset-inline-end:var(--pad);top:28px;font-size:10p
   .tile{padding:8px;border-radius:9px}
   .picker{grid-template-columns:repeat(5,1fr)}
   .hero-title{font-size:clamp(30px,9vw,44px)}
+  .fan{height:clamp(175px,29vh,270px);margin-bottom:6px}
+  .hero-title{margin-top:10px}
+  .hero{padding-top:96px}
   .chapter h2{font-size:clamp(34px,9vw,50px)}
   .co{font-size:9px;padding:5px 8px}
 }
@@ -541,13 +544,15 @@ function paintFan(){
     const fi = ((cur+off)%n+n)%n;
     const f = FLAVOURS[fi];
     const slot = fanSlots[k];
-    const bagW = off===0 ? 'clamp(104px,11.5vw,152px)' : 'clamp(82px,9vw,118px)';
+    const narrow = window.innerWidth<620;
+    const bagW = narrow ? (off===0 ? 'clamp(86px,23vw,108px)' : 'clamp(52px,14vw,68px)')
+                        : (off===0 ? 'clamp(104px,11.5vw,152px)' : 'clamp(82px,9vw,118px)');
     slot.innerHTML='';
     slot.appendChild(bag(f,{w:bagW}));
-    const x = off * (window.innerWidth<620 ? 40 : 122);
+    const x = off * (narrow ? 47 : 122);
     const rot = off*7;
-    const sc = off===0?1:(1-Math.abs(off)*0.1);
-    const y = off===0?0:Math.abs(off)*16;
+    const sc = off===0?1:(1-Math.abs(off)*0.12);
+    const y = off===0?0:Math.abs(off)*(narrow?11:16);
     slot.style.transform = `translate(calc(-50% + ${x}px), ${y}px) rotate(${rot}deg) scale(${sc})`;
     slot.style.zIndex = 10-Math.abs(off);
     slot.style.opacity = Math.abs(off)>2?0:1;
@@ -722,4 +727,4 @@ restartAuto();
 window.addEventListener('resize', paintFan);
 </script>
 </body>
-</html>
+  </html>
