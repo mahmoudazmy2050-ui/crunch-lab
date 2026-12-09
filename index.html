@@ -92,7 +92,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .chips img{position:absolute;width:clamp(34px,5vw,74px);opacity:.95;
   filter:drop-shadow(0 18px 24px rgba(0,0,0,.35));will-change:transform}
 
-.fan{position:relative;width:100%;height:clamp(215px,40vh,400px);z-index:3}
+.fan{position:relative;width:100%;height:clamp(320px,48vh,520px);z-index:3;cursor:grab;user-select:none}
 .fan .bag-slot{position:absolute;bottom:0;left:50%;transition:transform .75s var(--ease),opacity .6s var(--ease),filter .6s var(--ease);
   will-change:transform;transform-origin:50% 100%}
 .hero-title{
@@ -326,7 +326,7 @@ footer .top{position:absolute;inset-inline-end:var(--pad);top:28px;font-size:10p
   .tile{padding:8px;border-radius:9px}
   .picker{grid-template-columns:repeat(5,1fr)}
   .hero-title{font-size:clamp(30px,9vw,44px)}
-  .fan{height:clamp(170px,27vh,255px);margin-bottom:22px}
+  .fan{height:clamp(245px,37vh,330px);margin-bottom:16px}
   .hero-title{margin-top:10px}
   .hero{padding-top:96px}
   .chapter h2{font-size:clamp(34px,9vw,50px)}
@@ -532,7 +532,7 @@ const fan = document.getElementById('fan');
 const heroTitle = document.getElementById('heroTitle');
 const shell = document.getElementById('shell');
 const heroEl = document.getElementById('hero');
-let cur = 0, autoOn = true, autoTimer = null;
+let cur = 0, autoOn = true, autoTimer = null, dragX = 0;
 
 const fanSlots = [];
 for(let k=0;k<7;k++){ const s=document.createElement('div'); s.className='bag-slot'; fan.appendChild(s); fanSlots.push(s); }
@@ -540,19 +540,24 @@ for(let k=0;k<7;k++){ const s=document.createElement('div'); s.className='bag-sl
 function paintFan(){
   const n = FLAVOURS.length;
   for(let k=0;k<7;k++){
-    const off = k-3;                        // -3..3
-    const fi = ((cur+off)%n+n)%n;
-    const f = FLAVOURS[fi];
-    const slot = fanSlots[k];
+    const off = k-3, fi = ((cur+off)%n+n)%n, f = FLAVOURS[fi], slot = fanSlots[k];
     const narrow = window.innerWidth<620;
-    const bagW = narrow ? (off===0 ? 'clamp(78px,20vw,96px)' : 'clamp(44px,11.5vw,58px)')
-                        : (off===0 ? 'clamp(104px,11.5vw,152px)' : 'clamp(82px,9vw,118px)');
+    const bagW = narrow ? (off===0 ? 'clamp(126px,35vw,156px)' : 'clamp(58px,15vw,76px)')
+                        : (off===0 ? 'clamp(156px,15.5vw,214px)' : 'clamp(108px,10.5vw,148px)');
     slot.innerHTML='';
     slot.appendChild(bag(f,{w:bagW}));
-    const x = off * (narrow ? 42 : 122);
-    const rot = off*7;
+  }
+  positionFan();
+}
+function positionFan(){
+  const narrow = window.innerWidth<620;
+  const spread = narrow?60:150;
+  for(let k=0;k<7;k++){
+    const off = k-3, slot = fanSlots[k];
+    const x = off*spread + dragX;
+    const rot = off*7 + dragX*0.05;
     const sc = off===0?1:(1-Math.abs(off)*0.12);
-    const y = off===0?0:Math.abs(off)*(narrow?11:16);
+    const y = off===0?0:Math.abs(off)*(narrow?15:18);
     slot.style.transform = `translate(calc(-50% + ${x}px), ${y}px) rotate(${rot}deg) scale(${sc})`;
     slot.style.zIndex = 10-Math.abs(off);
     slot.style.opacity = Math.abs(off)>2?0:1;
@@ -575,6 +580,36 @@ function setFlavour(i, silent){
 
 document.getElementById('next').onclick = ()=>{ setFlavour(cur+1); restartAuto(); };
 document.getElementById('prev').onclick = ()=>{ setFlavour(cur-1); restartAuto(); };
+
+/* --- drag / swipe the fan --- */
+let dragging=false, startX=0, moved=false;
+fan.style.touchAction='pan-y';
+fan.addEventListener('pointerdown', e=>{
+  dragging=true; moved=false; startX=e.clientX; dragX=0;
+  clearInterval(autoTimer);
+  try{ fan.setPointerCapture(e.pointerId); }catch(_){}
+});
+fan.addEventListener('pointermove', e=>{
+  if(!dragging) return;
+  dragX = e.clientX - startX;
+  if(Math.abs(dragX)>6) moved=true;
+  positionFan();
+});
+function endDrag(){
+  if(!dragging) return;
+  dragging=false;
+  const steps = Math.max(1, Math.round(Math.abs(dragX)/70));
+  const dir = dragX<0 ? 1 : -1;
+  const did = moved;
+  dragX=0;
+  if(did) setFlavour(cur + dir*steps); else positionFan();
+  restartAuto();
+}
+['pointerup','pointercancel','pointerleave'].forEach(ev=>fan.addEventListener(ev, endDrag));
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowLeft'){ setFlavour(cur+1); restartAuto(); }
+  if(e.key==='ArrowRight'){ setFlavour(cur-1); restartAuto(); }
+});
 
 const autoBtn = document.getElementById('auto');
 function restartAuto(){
@@ -727,4 +762,4 @@ restartAuto();
 window.addEventListener('resize', paintFan);
 </script>
 </body>
-</html>
+                                               </html>
