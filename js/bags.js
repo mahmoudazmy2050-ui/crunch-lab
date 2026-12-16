@@ -241,33 +241,64 @@
   function chips(ctx, cx, cy, colour, seed) {
     var r = rnd(seed);
     for (var i = 0; i < 7; i++) {
-      var x = cx + (r() - 0.5) * 320;
-      var y = cy + (r() - 0.5) * 120;
-      var s = 44 + r() * 26;
+      var x = cx + (r() - 0.5) * 330;
+      var y = cy + (r() - 0.5) * 130;
+      var s = 46 + r() * 24;
       var a = r() * 6.28;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(a);
-      var g = ctx.createLinearGradient(-s, -s, s, s);
-      g.addColorStop(0, '#f7d79a');
-      g.addColorStop(0.5, '#e0a95c');
-      g.addColorStop(1, '#b97a34');
-      ctx.beginPath();
-      ctx.moveTo(-s, -s * 0.5);
-      ctx.quadraticCurveTo(0, -s * 0.95, s, -s * 0.4);
-      ctx.quadraticCurveTo(s * 0.8, s * 0.7, 0, s * 0.6);
-      ctx.quadraticCurveTo(-s * 0.9, s * 0.5, -s, -s * 0.5);
-      ctx.closePath();
+
+      /* شكل الشريحة: حرف مقوّس شوية */
+      var p = new Path2D();
+      p.moveTo(-s, -s * 0.42);
+      p.bezierCurveTo(-s * 0.6, -s * 1.0, s * 0.5, -s * 0.92, s, -s * 0.34);
+      p.bezierCurveTo(s * 1.06, s * 0.18, s * 0.5, s * 0.78, -s * 0.1, s * 0.66);
+      p.bezierCurveTo(-s * 0.7, s * 0.58, -s * 1.02, s * 0.1, -s, -s * 0.42);
+      p.closePath();
+
+      /* ظل صغير تحت الشريحة */
+      ctx.save();
+      ctx.translate(2, 5);
+      ctx.fillStyle = 'rgba(0,0,0,.28)';
+      ctx.fill(p);
+      ctx.restore();
+
+      var g = ctx.createRadialGradient(-s * 0.25, -s * 0.3, s * 0.08, 0, 0, s * 1.15);
+      g.addColorStop(0, '#fbdfa4');
+      g.addColorStop(0.42, '#eab469');
+      g.addColorStop(0.78, '#cd8b40');
+      g.addColorStop(1, '#96541d');
       ctx.fillStyle = g;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(120,70,20,.45)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      ctx.fill(p);
+
+      /* لفّة الشريحة: ظل على حرف، ولمعة على الحرف التاني */
+      ctx.save();
+      ctx.clip(p);
+      var sh = ctx.createLinearGradient(-s * 0.4, s * 0.1, s * 0.9, s * 0.9);
+      sh.addColorStop(0, 'rgba(110,52,8,0)');
+      sh.addColorStop(1, 'rgba(88,38,4,.42)');
+      ctx.fillStyle = sh;
+      ctx.fillRect(-s * 1.4, -s * 1.4, s * 2.8, s * 2.8);
+      var hl = ctx.createLinearGradient(-s * 1.0, -s * 0.9, s * 0.1, -s * 0.1);
+      hl.addColorStop(0, 'rgba(255,248,222,.55)');
+      hl.addColorStop(0.7, 'rgba(255,248,222,.05)');
+      hl.addColorStop(1, 'rgba(255,248,222,0)');
+      ctx.fillStyle = hl;
+      ctx.fillRect(-s * 1.4, -s * 1.4, s * 2.8, s * 2.8);
+      ctx.restore();
+
+      /* حرف محمّر */
+      ctx.strokeStyle = 'rgba(120,58,14,.55)';
+      ctx.lineWidth = 2.2;
+      ctx.stroke(p);
+
       /* نقط البهار */
-      for (var k = 0; k < 14; k++) {
-        ctx.fillStyle = 'rgba(120,60,20,.35)';
+      for (var k = 0; k < 22; k++) {
+        var rr = r();
+        ctx.fillStyle = rr > 0.72 ? 'rgba(96,44,8,.5)' : 'rgba(140,74,22,.32)';
         ctx.beginPath();
-        ctx.arc((r() - 0.5) * s * 1.4, (r() - 0.5) * s, 1.6 + r() * 2, 0, 6.3);
+        ctx.arc((r() - 0.5) * s * 1.5, (r() - 0.5) * s * 1.1, 1.2 + r() * 2.4, 0, 6.3);
         ctx.fill();
       }
       ctx.restore();
