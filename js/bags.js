@@ -248,6 +248,7 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(a);
+      ctx.scale(1.28, 0.82);
 
       /* شكل الشريحة: حرف مقوّس شوية */
       var p = new Path2D();
@@ -286,6 +287,16 @@
       hl.addColorStop(1, 'rgba(255,248,222,0)');
       ctx.fillStyle = hl;
       ctx.fillRect(-s * 1.4, -s * 1.4, s * 2.8, s * 2.8);
+      ctx.restore();
+
+      /* كرمشة في النص */
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,244,214,.35)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.85, -s * 0.06);
+      ctx.quadraticCurveTo(0, s * 0.18, s * 0.85, -s * 0.02);
+      ctx.stroke();
       ctx.restore();
 
       /* حرف محمّر */
